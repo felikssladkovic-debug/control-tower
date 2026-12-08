@@ -1,0 +1,58 @@
+# Supply verified immutable image references and UAT-only credentials in a private env file.
+services:
+  postgres:
+    image: ${PACT_UAT_POSTGRES_IMAGE:?Set PACT_UAT_POSTGRES_IMAGE to a verified digest}
+    environment:
+      POSTGRES_DB: pact
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PACT_UAT_DB_ADMIN_PASSWORD:?Set a UAT-only password}
+      PACT_DB_MIGRATOR_PASSWORD: ${PACT_UAT_DB_MIGRATOR_PASSWORD:?Set a UAT-only password}
+      PACT_DB_APP_PASSWORD: ${PACT_UAT_DB_APP_PASSWORD:?Set a UAT-only password}
+    volumes:
+      - uat_postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pact"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    networks: [data]
+  backend:
+    image: ${PACT_UAT_BACKEND_IMAGE:?Set PACT_UAT_BACKEND_IMAGE to a verified digest}
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      PACT_DB_JDBC_URL: jdbc:postgresql://postgres:5432/pact
+      PACT_DB_APP_PASSWORD: ${PACT_UAT_DB_APP_PASSWORD:?Set a UAT-only password}
+      PACT_DB_MIGRATOR_PASSWORD: ${PACT_UAT_DB_MIGRATOR_PASSWORD:?Set a UAT-only password}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+    networks: [application, data]
+  frontend:
+    image: ${PACT_UAT_FRONTEND_IMAGE:?Set PACT_UAT_FRONTEND_IMAGE to a verified digest}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5613:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --output-document=/dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    networks: [application]
+volumes:
+  uat_postgres_data:
+networks:
+  application:
+  data:
+    internal: true
