@@ -49,15 +49,13 @@ docker compose down --volumes
 
 ## Разработка с Vite
 
-Обычный Compose не открывает backend на host. Для Vite включите явный локальный override:
+Обычный Compose и dev override не открывают backend на host. Для Vite используйте локальный override:
 
 ```sh
-docker compose -f compose.yaml -f compose.dev.yaml up --build -d
-cd apps/frontend
-npm run dev
+docker compose -f compose.yaml -f compose.dev.yaml up -d
 ```
 
-`compose.dev.yaml` добавляет только `127.0.0.1:8086:8080`; Vite proxy направляет `/api` на этот loopback-порт. Порт не доступен из сети и отсутствует при обычном запуске. Остановить dev stack можно той же парой файлов:
+Override запускает Vite как frontend на `127.0.0.1:5607`. Vite направляет `/api` на backend через внутреннюю Docker-сеть. Для HTTPS через защищённый dev-домен задайте `VITE_DEV_EXTERNAL=true` и настройте facade отдельно. Этот вариант требует свободного места для установки зависимостей при старте и не заменяет UAT.
 
 ```sh
 docker compose -f compose.yaml -f compose.dev.yaml down
