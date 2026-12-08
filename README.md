@@ -4,13 +4,13 @@
 
 Цифровое моделирование реальности и управление происходящими в ней процессами.
 
-![CT Coffee — концепция центра управления сетью кофеен](docs/assets/control-tower-hero.svg)
+![CT Coffee — симулированный интерактивный UX-прототип](docs/assets/coffee-prototype-normal.png)
 
-*Design concept · виртуальные кофейни и условные данные · не скриншот реализации.*
+*Simulated UX prototype · виртуальные кофейни и условные данные; не реальные интеграции.*
 
 [Product Scope](docs/product/rat-1.0-scope.md) · [Roadmap](docs/product/mvp-roadmap.md) · [Architecture](docs/architecture/README.md) · [Research](research/README.md) · [Local Setup](docs/operations/local-compose.md)
 
-**Текущая стадия: Bootstrap / Pre-RAT.** Техническая основа реализована; предметная логика, реальные интеграции и пилотное внедрение ещё впереди.
+**Текущая стадия: Bootstrap / Pre-RAT.** Техническая основа и [UX-прототип CT Coffee](docs/product/ux/coffee-prototype.md) реализованы. Прототип использует синтетические данные и не является RAT, реальной интеграцией или пилотным внедрением.
 
 ## Как управлять сложными системами реального мира?
 

@@ -109,6 +109,15 @@ function changeLanguage(event: Event): void {
           <i class="pi pi-th-large" aria-hidden="true"></i>
           <span v-show="!sidebarCollapsed">{{ t("nav.overview") }}</span>
         </RouterLink>
+        <div class="nav-planned" v-show="!sidebarCollapsed">
+          Locations · planned
+        </div>
+        <div class="nav-planned" v-show="!sidebarCollapsed">
+          Incidents · planned
+        </div>
+        <div class="nav-planned" v-show="!sidebarCollapsed">
+          Events · planned
+        </div>
       </nav>
       <div class="sidebar-footer">
         <span class="footer-dot"></span

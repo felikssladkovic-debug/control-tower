@@ -36,12 +36,12 @@ describe("workspace shell", () => {
   it("shows Overview and backend version, then switches the full UI to English", async () => {
     const app = renderApp();
     await flushPromises();
-    expect(app.text()).toContain("Добро пожаловать в PACT");
+    expect(app.text()).toContain("CT COFFEE");
     expect(app.text()).toContain("API доступен");
     expect(app.text()).toContain("0.1.0-SNAPSHOT");
 
     await app.find("select").setValue("en");
-    expect(app.text()).toContain("Welcome to PACT");
+    expect(app.text()).toContain("CT COFFEE");
     expect(app.text()).toContain("API available");
     expect(localStorage.getItem("pact.locale")).toBe("en");
     expect(document.documentElement.lang).toBe("en");
@@ -64,6 +64,6 @@ describe("workspace shell", () => {
     expect(app.text()).toContain("Страница не найдена");
     await app.get(".back-link").trigger("click");
     await flushPromises();
-    expect(app.text()).toContain("Добро пожаловать в PACT");
+    expect(app.text()).toContain("CT COFFEE");
   });
 });
