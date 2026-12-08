@@ -6,7 +6,7 @@
 
 ![CT Coffee — симулированный интерактивный UX-прототип](docs/assets/coffee-prototype-normal.png)
 
-*Simulated UX prototype · виртуальные кофейни и условные данные; не реальные интеграции.*
+*Скриншот работающего UX-прототипа · виртуальные кофейни и синтетические данные; не реальные интеграции.*
 
 [Live Demo (UAT)](https://ct-coffee.prismatix.news/) · [Снимок сценария инцидента](docs/assets/coffee-prototype-incident.png)
 
