@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Для интегрированного запуска из корня репозитория заполните `.env` по `.env.example` и выполните `docker compose up --build -d`. UI доступен только по <http://127.0.0.1:5606>; Nginx раздаёт собранную SPA, проксирует `/api/**` во внутренний backend и возвращает `index.html` для client-side маршрутов при refresh.
+Для интегрированного запуска из корня репозитория заполните `.env` по `.env.example` и выполните `docker compose up --build -d`. UI доступен только по <http://127.0.0.1:5607>; Nginx раздаёт собранную SPA, проксирует `/api/**` во внутренний backend и возвращает `index.html` для client-side маршрутов при refresh.
 
 `npm run dev` запускает Vite отдельно. Чтобы Vite мог обратиться к backend, сначала явно включите локальный debug port: `docker compose -f compose.yaml -f compose.dev.yaml up --build -d`. В этом режиме proxy направляет `/api` на `http://127.0.0.1:8086`; этот порт привязан только к loopback и отсутствует в обычном Compose. Если backend не запущен, frontend остаётся доступным и показывает отсутствие соединения.
 

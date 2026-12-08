@@ -18,15 +18,15 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Откройте <http://127.0.0.1:5606>. UI показывает online и версию после успешного `GET /api/system/info`, который Nginx проксирует в backend. Проверить API через тот же origin можно так:
+Откройте <http://127.0.0.1:5607>. UI показывает online и версию после успешного `GET /api/system/info`, который Nginx проксирует в backend. Проверить API через тот же origin можно так:
 
 ```sh
-curl --fail http://127.0.0.1:5606/api/system/info
+curl --fail http://127.0.0.1:5607/api/system/info
 ```
 
-`PACT_UI_PORT` в `.env` задаёт loopback-порт UI и по умолчанию равен `5606`; изменяйте его только при локальном конфликте порта.
+`PACT_UI_PORT` в `.env` задаёт loopback-порт UI и по умолчанию равен `5607`; изменяйте его только при локальном конфликте порта.
 
-Все три сервиса должны показать `healthy` в `docker compose ps`. PostgreSQL healthcheck проверяет готовность БД; backend проверяет Actuator readiness с подключением к БД; frontend проверяет выдачу SPA. Обновление или прямое открытие client-side URL, например <http://127.0.0.1:5606/unknown/path>, должно отдать SPA, а не Nginx 404.
+Все три сервиса должны показать `healthy` в `docker compose ps`. PostgreSQL healthcheck проверяет готовность БД; backend проверяет Actuator readiness с подключением к БД; frontend проверяет выдачу SPA. Обновление или прямое открытие client-side URL, например <http://127.0.0.1:5607/unknown/path>, должно отдать SPA, а не Nginx 404.
 
 ## Логи, остановка и данные
 
@@ -71,4 +71,4 @@ docker compose -f compose.yaml -f compose.dev.yaml down
 ./scripts/smoke-compose.sh
 ```
 
-По умолчанию smoke использует `127.0.0.1:15606`, чтобы не конфликтовать с обычным локальным UI. При необходимости укажите свободный порт через `PACT_SMOKE_UI_PORT`; скрипт не заменяет production verification.
+По умолчанию smoke использует `127.0.0.1:15607`, чтобы не конфликтовать с обычным локальным UI. При необходимости укажите свободный порт через `PACT_SMOKE_UI_PORT`; скрипт не заменяет production verification.

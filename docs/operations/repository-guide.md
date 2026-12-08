@@ -37,7 +37,7 @@
 
 ## Запуск
 
-Локальная первая версия PACT (Vue frontend, Spring Boot backend и PostgreSQL) запускается из корня через `docker compose up --build -d` после заполнения `.env` по [.env.example](../../.env.example). Единственная host-точка входа — <http://127.0.0.1:5606>; `/api/**` проходит через frontend reverse proxy. Backend и PostgreSQL не публикуют host-порты. Подробные команды, диагностика, dev override и правила сброса данных приведены в [локальной Compose-инструкции](../../docs/operations/local-compose.md).
+Локальная первая версия PACT (Vue frontend, Spring Boot backend и PostgreSQL) запускается из корня через `docker compose up --build -d` после заполнения `.env` по [.env.example](../../.env.example). Единственная host-точка входа — <http://127.0.0.1:5607>; `/api/**` проходит через frontend reverse proxy. Backend и PostgreSQL не публикуют host-порты. Подробные команды, диагностика, dev override и правила сброса данных приведены в [локальной Compose-инструкции](../../docs/operations/local-compose.md).
 
 `compose.yaml` — локальный integration stack, а не production deployment; production release/deployment остаются задачами #7–#8. Сборка backend-образа пропускает тесты; `./mvnw verify` с Testcontainers следует запускать отдельно на машине с Java 21 и Docker.
 
