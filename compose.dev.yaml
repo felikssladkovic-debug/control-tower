@@ -1,4 +1,24 @@
+# Local development only; never use this override for UAT.
 services:
   backend:
     ports:
       - "127.0.0.1:8086:8080"
+  frontend:
+    build: !reset null
+    image: node:22-bookworm-slim
+    working_dir: /workspace
+    command: sh -c 'npm ci --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 8080 --strictPort'
+    environment:
+      VITE_API_PROXY: http://backend:8080
+      VITE_DEV_EXTERNAL: ${VITE_DEV_EXTERNAL:-false}
+    volumes:
+      - ./apps/frontend:/workspace
+      - frontend_dev_modules:/workspace/node_modules
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 60s
+volumes:
+  frontend_dev_modules:

@@ -28,3 +28,7 @@ npm run preview
 ```
 
 `npm run lint` включает ESLint и проверку форматирования Prettier. `npm run preview` служит только для локальной проверки собранного приложения, не для production. Compose-образ использует Nginx с SPA fallback и отдельным проксированием `/api/**`; команды эксплуатации находятся в [локальной Compose-инструкции](../../docs/operations/local-compose.md).
+
+### Vite через отдельный dev-домен (подготовлено, не развёрнуто)
+
+Override `compose.dev.yaml` запускает Vite вместо собранного frontend и сохраняет локальный порт `5607`; зависимости устанавливаются в отдельный Docker volume. Для HTTPS через `dev-ct-coffee.prismatix.news` задайте `VITE_DEV_EXTERNAL=true` и используйте `docker compose -f compose.yaml -f compose.dev.yaml up -d`. Vite проксирует `/api` во внутренний backend; HMR использует WSS через внешний nginx. Публичный доступ и Basic Auth настраиваются отдельно; до их проверки не перенаправляйте публичный адрес на dev-сервер. `npm ci` при старте требует свободного места и доступа к registry. Это не UAT и не release.

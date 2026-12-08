@@ -1,0 +1,30 @@
+# Reference only: merge into the existing nginx-facade http {} after UAT is verified.
+server {
+    listen 443 ssl;
+    server_name ct-coffee.prismatix.news;
+    ssl_certificate /etc/letsencrypt/live/prismatix.news/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/prismatix.news/privkey.pem;
+    location / {
+        proxy_pass http://127.0.0.1:5613;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+server {
+    listen 443 ssl;
+    server_name dev-ct-coffee.prismatix.news;
+    ssl_certificate /etc/letsencrypt/live/prismatix.news/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/prismatix.news/privkey.pem;
+    auth_basic "CT Coffee development";
+    auth_basic_user_file /etc/nginx/auth/ct-coffee-dev.htpasswd;
+    location / {
+        proxy_pass http://127.0.0.1:5607;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
