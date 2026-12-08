@@ -15,7 +15,7 @@ done
 project="pact-smoke-$(date +%s)-$$"
 environment_file="$(mktemp)"
 compose=(docker compose --project-name "$project" --env-file "$environment_file")
-ui_port="${PACT_SMOKE_UI_PORT:-15606}"
+ui_port="${PACT_SMOKE_UI_PORT:-15607}"
 
 cleanup() {
   "${compose[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true

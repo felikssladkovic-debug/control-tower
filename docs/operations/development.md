@@ -53,13 +53,13 @@ docker compose config --quiet
 
 ## Dev UI через SSH tunnel
 
-Текущий локальный Compose публикует SPA на `127.0.0.1:5606` **только на машине, где запущен Compose**. На Windows:
+Текущий локальный Compose публикует SPA на `127.0.0.1:5607` **только на машине, где запущен Compose**. На Windows:
 
 ```bash
-ssh -L 5606:127.0.0.1:5606 <ssh-user>@<ubuntu-dev-host>
+ssh -L 5607:127.0.0.1:5607 <ssh-user>@<ubuntu-dev-host>
 ```
 
-Затем открыть в Windows browser `http://127.0.0.1:5606/`. Запуск `docker compose up --build -d` на `ubuntu-dev` требует отдельных **локальных** паролей в игнорируемом `.env` (см. [local-compose.md](local-compose.md)). Аналогично можно пробрасывать Vite dev-port при необходимости HMR. Не открывать dev UI напрямую в Internet.
+Затем открыть в Windows browser `http://127.0.0.1:5607/`. Запуск `docker compose up --build -d` на `ubuntu-dev` требует отдельных **локальных** паролей в игнорируемом `.env` (см. [local-compose.md](local-compose.md)). Аналогично можно пробрасывать Vite dev-port при необходимости HMR. Не открывать dev UI напрямую в Internet.
 
 ## Codex protocol
 
