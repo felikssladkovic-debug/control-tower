@@ -22,6 +22,46 @@ const filter = ref<Category | "all">("all");
 const marker = ref<HTMLElement | SVGElement | null>(null);
 const tr = (ru: string, en: string) => (locale.value === "ru" ? ru : en);
 const clock = (n: number) => new Date(n).toISOString().slice(11, 16);
+const statusLabel = (status: string) =>
+  locale.value === "ru"
+    ? ({ NORMAL: "Норма", CRITICAL: "Критично", UNKNOWN: "Неизвестно" }[
+        status
+      ] ?? status)
+    : status;
+const categoryLabel = (category: Category) =>
+  locale.value === "ru"
+    ? {
+        business: "Продажи",
+        telemetry: "Телеметрия",
+        control: "Контроль",
+        incident: "Инцидент",
+        action: "Действие",
+      }[category]
+    : category;
+function eventLabel(event: SimulationEvent): string {
+  if (locale.value !== "ru") return event.text;
+  const labels: Record<string, string> = {
+    "Sale · 1 cup": "Продажа · 1 чашка",
+    "Machine fault · CRITICAL": "Отказ кофемашины · Критично",
+    "POS signal lost · UNKNOWN": "Потеря связи с POS · Неизвестно",
+    "Inspection assigned · simulated": "Проверка назначена · симуляция",
+    "Employee message · simulated claim": "Сообщение сотрудника · симуляция",
+    "Machine healthy · synthetic observation · VERIFIED":
+      "Кофемашина работает · синтетическое наблюдение · Подтверждено",
+    "Machine healthy · synthetic observation":
+      "Кофемашина работает · синтетическое наблюдение",
+    "POS heartbeat restored · synthetic observation":
+      "Связь с POS восстановлена · синтетическое наблюдение",
+  };
+  return (
+    labels[event.text] ??
+    event.text
+      .replaceAll("PASS", "пройдено")
+      .replaceAll("FAIL", "ошибка")
+      .replaceAll("UNKNOWN", "неизвестно")
+  );
+}
+
 const entries = computed(() =>
   (journalPaused.value ? frozenEvents.value : sim.state.events)
     .filter(
@@ -86,7 +126,7 @@ function select(i: number, event?: Event) {
         {{
           sim.incidents.value
             ? `${sim.incidents.value} ${tr("отклонения", "exceptions")}`
-            : "NORMAL"
+            : tr("Норма", "NORMAL")
         }}
       </button>
       <button class="quiet" @click="pulse = !pulse" :aria-expanded="pulse">
@@ -94,7 +134,7 @@ function select(i: number, event?: Event) {
         <b>{{
           sim.windowReady.value ? (sim.observations.value / 15).toFixed(1) : "—"
         }}</b>
-        / min ⌄
+        / {{ tr("мин", "min") }} ⌄
       </button>
       <span class="muted time">{{ clock(sim.state.now) }} UTC</span>
       <button
@@ -110,12 +150,16 @@ function select(i: number, event?: Event) {
       {{
         sim.windowReady.value
           ? (sim.observations.value / 15).toFixed(1)
-          : "UNKNOWN"
+          : tr("Неизвестно", "UNKNOWN")
       }}
-      / min · 15 min<br />
+      / {{ tr("мин · 15 мин", "min · 15 min") }}<br />
       <b>Business Pulse</b>
-      {{ sim.salesKnown.value ? (sim.sales.value / 15).toFixed(1) : "UNKNOWN" }}
-      cups / min<br />
+      {{
+        sim.salesKnown.value
+          ? (sim.sales.value / 15).toFixed(1)
+          : tr("Неизвестно", "UNKNOWN")
+      }}
+      {{ tr("чашек / мин", "cups / min") }}<br />
       <small>{{
         tr(
           "Условный baseline 0.1–0.4 чашки/мин; окно 15 мин",
@@ -175,26 +219,35 @@ function select(i: number, event?: Event) {
           "Green — sales; grey hatched — no data, height illustrative",
         )
       }}</small>
-      <b>Control Pulse</b> {{ sim.state.checks.pass }} / 6 PASS ·
-      {{ sim.state.checks.fail }} FAIL · {{ sim.state.checks.unknown }} UNKNOWN
-      · {{ clock(sim.state.lastCheck) }} ·
-      {{ (sim.state.now - sim.state.lastCheck) / 60000 }} min ago
+      <b>Control Pulse</b> {{ sim.state.checks.pass }} / 6
+      {{ tr("пройдено", "PASS") }} · {{ sim.state.checks.fail }}
+      {{ tr("ошибка", "FAIL") }} · {{ sim.state.checks.unknown }}
+      {{ tr("неизвестно", "UNKNOWN") }} · {{ clock(sim.state.lastCheck) }} ·
+      {{ (sim.state.now - sim.state.lastCheck) / 60000 }}
+      {{ tr("мин назад", "min ago") }}
     </div>
     <div v-if="controls" class="floating controls">
-      <b>SIMULATION CONTROL</b
-      ><small
+      <b>{{ tr("Управление симуляцией", "SIMULATION CONTROL") }}</b><small
         >{{
           tr("1 тик = 1 минута / 2 секунды", "1 tick = 1 minute / 2 seconds")
         }}
         · seed {{ sim.state.seed }}</small
       >
       <div class="control-buttons">
-        <button @click="sim.reset()">Reset / Normal</button
-        ><button @click="sim.state.paused = !sim.state.paused">
-          {{ sim.state.paused ? "Resume" : "Pause" }}</button
-        ><button @click="sim.fault()">Machine fault</button
-        ><button @click="sim.losePos()">POS loss</button
-        ><button @click="sim.recover()">Recovery observation</button>
+        <button @click="sim.reset()">
+          {{ tr("Сброс / Штатный режим", "Reset / Normal") }}</button><button
+          @click="sim.state.paused = !sim.state.paused"
+        >
+          {{
+            sim.state.paused ? tr("Продолжить", "Resume") : tr("Пауза", "Pause")
+          }}</button
+        ><button @click="sim.fault()">
+          {{ tr("Отказ кофемашины", "Machine fault") }}</button
+        ><button @click="sim.losePos()">
+          {{ tr("Потеря связи с POS", "POS loss") }}</button
+        ><button @click="sim.recover()">
+          {{ tr("Наблюдение восстановления", "Recovery observation") }}
+        </button>
       </div>
       <small v-if="sim.state.paused">{{
         tr("Симуляция приостановлена", "Simulation paused")
@@ -247,12 +300,12 @@ function select(i: number, event?: Event) {
           ]"
           role="button"
           tabindex="0"
-          :aria-label="`${s.id} ${sim.status(s)}`"
+          :aria-label="`${s.id} ${statusLabel(sim.status(s))}`"
           @click="select(i, $event)"
           @keydown.enter="select(i, $event)"
           @keydown.space.prevent="select(i, $event)"
         >
-          <title>{{ s.id }} · {{ sim.status(s) }}</title>
+          <title>{{ s.id }} · {{ statusLabel(sim.status(s)) }}</title>
           <circle
             v-if="sim.status(s) !== 'NORMAL'"
             :cx="s.x"
@@ -275,7 +328,7 @@ function select(i: number, event?: Event) {
             :y="s.y - 12"
             class="marker-label"
           >
-            {{ s.id }} · {{ sim.status(s) }}
+            {{ s.id }} · {{ statusLabel(sim.status(s)) }}
           </text>
         </g>
       </svg>
@@ -310,7 +363,8 @@ function select(i: number, event?: Event) {
           @click="journal = !journal"
           :aria-expanded="journal"
         >
-          OPERATIONS JOURNAL {{ journal ? "⌄" : "›" }}</button
+          {{ tr("Журнал операций", "OPERATIONS JOURNAL") }}
+          {{ journal ? "⌄" : "›" }}</button
         ><button class="quiet" @click="toggleJournalPause">
           {{
             journalPaused
@@ -321,9 +375,11 @@ function select(i: number, event?: Event) {
       </div>
       <template v-if="journal"
         ><label
-          ><span class="sr-only">Filter</span
+          ><span class="sr-only">{{ tr("Фильтр", "Filter") }}</span
           ><select v-model="filter">
-            <option value="all">All categories</option>
+            <option value="all">
+              {{ tr("Все категории", "All categories") }}
+            </option>
             <option
               v-for="c in [
                 'business',
@@ -335,7 +391,7 @@ function select(i: number, event?: Event) {
               :key="c"
               :value="c"
             >
-              {{ c }}
+              {{ categoryLabel(c as Category) }}
             </option>
           </select></label
         >
@@ -347,11 +403,11 @@ function select(i: number, event?: Event) {
           >
             <time>{{ clock(e.time) }}</time><span>{{
               e.kind === "ControlCheck"
-                ? "NETWORK"
+                ? tr("СЕТЬ", "NETWORK")
                 : sim.state.shops[e.shop]?.id
             }}</span
-            ><span class="category">{{ e.category }}</span
-            ><span>{{ e.text }}</span>
+            ><span class="category">{{ categoryLabel(e.category) }}</span
+            ><span>{{ eventLabel(e) }}</span>
           </button>
         </div>
       </template>
@@ -363,7 +419,7 @@ function select(i: number, event?: Event) {
     >
       <div class="panel-line">
         <div>
-          <small>LOCATION / SIMULATED</small>
+          <small>{{ tr("ТОЧКА / СИМУЛЯЦИЯ", "LOCATION / SIMULATED") }}</small>
           <h2>{{ shop.id }}</h2>
         </div>
         <button
@@ -374,17 +430,26 @@ function select(i: number, event?: Event) {
           ✕
         </button>
       </div>
-      <p :class="sim.status(shop).toLowerCase()">● {{ sim.status(shop) }}</p>
+      <p :class="sim.status(shop).toLowerCase()">
+        ● {{ statusLabel(sim.status(shop)) }}
+      </p>
       <div class="detail-row">
         <span>POS · {{ shop.id }}-POS</span
-        ><b>{{ sim.fresh(shop.posLast) ? "NORMAL" : "UNKNOWN" }}</b
-        ><small>Heartbeat {{ clock(shop.posLast) }} UTC · synthetic</small>
+        ><b>{{ statusLabel(sim.fresh(shop.posLast) ? "NORMAL" : "UNKNOWN") }}</b
+        ><small
+          >{{ tr("Сигнал", "Heartbeat") }} {{ clock(shop.posLast) }} UTC ·
+          {{ tr("синтетический", "synthetic") }}</small
+        >
       </div>
       <div class="detail-row">
-        <span>Machine · {{ shop.id }}-MACHINE</span
-        ><b>{{ shop.machine === "fault" ? "CRITICAL" : "NORMAL" }}</b
+        <span>{{ tr("Кофемашина", "Machine") }} · {{ shop.id }}-MACHINE</span
+        ><b>{{
+          statusLabel(shop.machine === "fault" ? "CRITICAL" : "NORMAL")
+        }}</b
         ><small
-          >Observation {{ clock(shop.machineLast) }} UTC · synthetic</small
+          >{{ tr("Наблюдение", "Observation") }}
+          {{ clock(shop.machineLast) }} UTC ·
+          {{ tr("синтетическое", "synthetic") }}</small
         >
       </div>
       <div
@@ -392,15 +457,29 @@ function select(i: number, event?: Event) {
         class="detail-row"
       >
         <b>{{
-          shop.verified ? "VERIFIED" : "INCIDENT · MACHINE FAULT"
+          shop.verified
+            ? tr("Подтверждено", "VERIFIED")
+            : tr("ИНЦИДЕНТ · ОТКАЗ КОФЕМАШИНЫ", "INCIDENT · MACHINE FAULT")
         }}</b><small>{{
           shop.verified
-            ? "Synthetic recovery observation"
-            : "Awaiting independent recovery observation"
+            ? tr(
+                "Синтетическое наблюдение восстановления",
+                "Synthetic recovery observation",
+              )
+            : tr(
+                "Ожидается независимое наблюдение восстановления",
+                "Awaiting independent recovery observation",
+              )
         }}</small
-        ><small v-if="shop.task">Inspection assigned</small
-        ><small v-if="shop.message"
-          >Employee message: inspection reported (unverified)</small
+        ><small v-if="shop.task">{{
+          tr("Проверка назначена", "Inspection assigned")
+        }}</small
+        ><small v-if="shop.message">{{
+          tr(
+            "Сообщение сотрудника: проверка проведена (не подтверждено)",
+            "Employee message: inspection reported (unverified)",
+          )
+        }}</small
         ><button
           v-if="shop.machine === 'fault'"
           @click="sim.action(selected, 'task')"
@@ -416,7 +495,8 @@ function select(i: number, event?: Event) {
     </aside>
     <div class="backend">
       <span
-        >BACKEND / REAL · {{ t(`overview.${system.status.value}`) }} ·
+        >{{ tr("BACKEND / РЕАЛЬНЫЙ", "BACKEND / REAL") }} ·
+        {{ t(`overview.${system.status.value}`) }} ·
         {{ system.info.value?.version || "—" }}</span
       ><button
         class="quiet"
