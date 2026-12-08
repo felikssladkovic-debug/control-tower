@@ -109,14 +109,23 @@ function changeLanguage(event: Event): void {
           <i class="pi pi-th-large" aria-hidden="true"></i>
           <span v-show="!sidebarCollapsed">{{ t("nav.overview") }}</span>
         </RouterLink>
-        <div class="nav-planned" v-show="!sidebarCollapsed">
-          Locations · planned
-        </div>
-        <div class="nav-planned" v-show="!sidebarCollapsed">
-          Incidents · planned
-        </div>
-        <div class="nav-planned" v-show="!sidebarCollapsed">
-          Events · planned
+        <div
+          v-for="item in [
+            { icon: 'pi-map-marker', ru: 'Точки', en: 'Locations' },
+            { icon: 'pi-exclamation-circle', ru: 'Инциденты', en: 'Incidents' },
+            { icon: 'pi-list', ru: 'События', en: 'Events' },
+          ]"
+          :key="item.en"
+          class="nav-planned"
+          aria-disabled="true"
+          :title="`${locale === 'ru' ? item.ru : item.en} · ${locale === 'ru' ? 'планируется' : 'planned'}`"
+          :aria-label="`${locale === 'ru' ? item.ru : item.en} · ${locale === 'ru' ? 'планируется' : 'planned'}`"
+        >
+          <i class="pi" :class="item.icon" aria-hidden="true"></i
+          ><span v-show="!sidebarCollapsed"
+            >{{ locale === "ru" ? item.ru : item.en }} ·
+            {{ locale === "ru" ? "планируется" : "planned" }}</span
+          >
         </div>
       </nav>
       <div class="sidebar-footer">

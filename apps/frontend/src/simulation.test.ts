@@ -35,3 +35,20 @@ describe("coffee simulation", () => {
     expect(sim.status(sim.state.shops[0]!)).toBe("NORMAL");
   });
 });
+
+describe("business chart", () => {
+  it("marks unavailable minutes as gaps and keeps observed sales", async () => {
+    const { businessSeries } = await import("./simulation");
+    const sim = createSimulation();
+    expect(
+      businessSeries(sim.state.events, sim.state.now).every((v) => v === null),
+    ).toBe(true);
+    sim.tick();
+    expect(
+      businessSeries(sim.state.events, sim.state.now).at(-1),
+    ).not.toBeNull();
+    sim.losePos();
+    sim.tick();
+    expect(businessSeries(sim.state.events, sim.state.now).at(-1)).toBeNull();
+  });
+});

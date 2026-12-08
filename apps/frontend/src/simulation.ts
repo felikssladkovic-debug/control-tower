@@ -33,6 +33,28 @@ export interface Shop {
 const START = Date.UTC(2026, 0, 1, 9, 0);
 const MINUTE = 60_000;
 
+// Each minute is known only when all three POS sources reported in that minute.
+export function businessSeries(
+  events: Event[],
+  now: number,
+): Array<number | null> {
+  return Array.from({ length: 15 }, (_, i) => {
+    const end = now - (14 - i) * MINUTE;
+    if (end <= START) return null;
+    const inMinute = events.filter(
+      (e) => e.time > end - MINUTE && e.time <= end,
+    );
+    const sources = new Set(
+      inMinute
+        .filter((e) => e.kind === "Heartbeat" && e.text === "POS heartbeat")
+        .map((e) => e.shop),
+    );
+    if (sources.size !== 3 || inMinute.some((e) => e.kind === "POSLost"))
+      return null;
+    return inMinute.filter((e) => e.kind === "Sale").length;
+  });
+}
+
 export function createSimulation(seed = 24) {
   const state = reactive({
     now: START,

@@ -841,6 +841,10 @@ h1 {
   }
 }
 .nav-planned {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
   padding: 10px 16px;
   font-size: 11px;
   color: #7f929a;

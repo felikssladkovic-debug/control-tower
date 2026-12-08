@@ -3,6 +3,7 @@ import { computed, inject, onMounted, onUnmounted, ref } from "vue";
 import { locale, t } from "../i18n";
 import { systemInfoKey } from "../system";
 import {
+  businessSeries,
   createSimulation,
   type Category,
   type Event as SimulationEvent,
@@ -31,17 +32,9 @@ const entries = computed(() =>
     )
     .slice(0, 40),
 );
-const bars = computed(() =>
-  Array.from(
-    { length: 15 },
-    (_, i) =>
-      sim.state.events.filter(
-        (e) =>
-          e.kind === "Sale" &&
-          e.time > sim.state.now - (15 - i) * 60000 &&
-          e.time <= sim.state.now - (14 - i) * 60000,
-      ).length,
-  ),
+const bars = computed(() => businessSeries(sim.state.events, sim.state.now));
+const chartMax = computed(() =>
+  Math.max(1, ...bars.value.filter((v): v is number => v !== null)),
 );
 const flash = computed(() =>
   sim.state.events.find((e) => e.kind === "Sale" && e.time === sim.state.now),
@@ -130,7 +123,6 @@ function select(i: number, event?: Event) {
         )
       }}</small><br />
       <svg
-        v-if="sim.salesKnown.value"
         class="pulse-chart"
         viewBox="0 0 150 45"
         role="img"
@@ -141,11 +133,30 @@ function select(i: number, event?: Event) {
           )
         "
       >
+        <defs>
+          <pattern
+            id="missing"
+            width="4"
+            height="4"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <rect width="4" height="4" fill="#27363c" />
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="4"
+              stroke="#a0afb4"
+              stroke-width="2"
+            />
+          </pattern>
+        </defs>
         <line
           x1="0"
-          y1="36"
+          :y1="40 - (0.4 / chartMax) * 36"
           x2="150"
-          y2="36"
+          :y2="40 - (0.4 / chartMax) * 36"
           stroke="#b69b63"
           stroke-dasharray="3 3"
         />
@@ -153,15 +164,15 @@ function select(i: number, event?: Event) {
           v-for="(bar, i) in bars"
           :key="i"
           :x="i * 10"
-          :y="40 - bar * 10"
+          :y="40 - (bar === null ? 36 : (bar / chartMax) * 36)"
           width="6"
-          :height="bar * 10"
-          fill="#69c8a0"
+          :height="bar === null ? 36 : (bar / chartMax) * 36"
+          :fill="bar === null ? 'url(#missing)' : '#69c8a0'"
         /></svg
-      ><small v-else>{{
+      ><small>{{
         tr(
-          "Недостаточно данных для окна — график недоступен",
-          "Insufficient window data — chart unavailable",
+          "Зелёный — продажи; серый штриховой — нет данных, высота условная",
+          "Green — sales; grey hatched — no data, height illustrative",
         )
       }}</small>
       <b>Control Pulse</b> {{ sim.state.checks.pass }} / 6 PASS ·
