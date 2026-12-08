@@ -82,6 +82,8 @@ jobs:
         with:
           persist-credentials: false
       - run: ./scripts/smoke-compose.sh
+        env:
+          COMPOSE_FILE: compose.yaml:.github/ci.compose.yaml
   ci-gate:
     if: always()
     needs: [changes, backend, frontend, integration]
