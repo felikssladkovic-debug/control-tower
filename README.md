@@ -10,6 +10,8 @@
 
 [Live Demo (UAT)](https://ct-coffee.prismatix.news/) · [Снимок сценария инцидента](docs/assets/coffee-prototype-incident.png)
 
+Для запуска настроенных на сервере стендов: `make up dev` и `make up uat`. Остановка — `make down dev` и `make down uat`; данные баз сохраняются. Команды используют локальные конфигурации в `~/.config/ct-coffee-dev` и `~/.config/ct-coffee-uat` и существующие образы. UAT пока обновляется вручную, автоматическая доставка запланирована в #28.
+
 [Product Scope](docs/product/rat-1.0-scope.md) · [Roadmap](docs/product/mvp-roadmap.md) · [Architecture](docs/architecture/README.md) · [Research](research/README.md) · [Local Setup](docs/operations/local-compose.md)
 
 **Текущая стадия: Bootstrap / Pre-RAT.** Техническая основа и [UX-прототип CT Coffee](docs/product/ux/coffee-prototype.md) реализованы. Прототип использует синтетические данные и не является RAT, реальной интеграцией или пилотным внедрением.
