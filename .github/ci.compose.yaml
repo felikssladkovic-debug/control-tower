@@ -1,0 +1,8 @@
+# GitHub runners use the default build network; avoid granting host-network build entitlement.
+services:
+  backend:
+    build:
+      network: !reset null
+  frontend:
+    build:
+      network: !reset null
